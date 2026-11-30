@@ -9,6 +9,7 @@ import {
   type HeadTags,
 } from '../src/lib/seo.ts'
 import type { CourseIndexEntry, Syllabus } from '../src/types/api.ts'
+import { trimTrailingSlashes } from '../src/lib/trimSlashes.ts'
 import {
   renderCourseBody,
   renderCourseList,
@@ -62,7 +63,7 @@ export async function headForPath(
   const getJson: GetJson = async (p) => parseUpstream(await getText(p))
 
   // 尾端斜線是同一頁,但根目錄的那一條要留
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  const path = pathname.length > 1 ? trimTrailingSlashes(pathname) : pathname
 
   // `Object.hasOwn` 不能省 —— 物件字面值繼承 `Object.prototype`,少了它
   // `'constructor'` 之類的鍵會拿到原型上的函式(truthy),被當成認得的頁面
@@ -230,7 +231,7 @@ async function pageBody(
   head: HeadTags,
   getText: GetText,
 ): Promise<string | undefined> {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  const path = pathname.length > 1 ? trimTrailingSlashes(pathname) : pathname
   if (path === '/') return homeBody(head, getText)
   if (path === '/browse') return browseBody(head, getText)
 

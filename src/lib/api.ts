@@ -1,4 +1,5 @@
 import { replacePrivateUse } from './pua'
+import { trimTrailingSlashes } from './trimSlashes'
 import type {
   CapacityResponse,
   Changes,
@@ -28,9 +29,9 @@ import type {
  * **匯出出去** —— 關於頁要顯示它。寫死第二份的話,改了環境變數卻忘了改文案,
  * 使用者照著頁面上的網址是打不到東西的。
  */
-export const API_BASE = (
-  import.meta.env.VITE_API_BASE ?? 'https://tntrock.github.io/ntut-course-crawler'
-).replace(/\/+$/, '')
+export const API_BASE = trimTrailingSlashes(
+  import.meta.env.VITE_API_BASE ?? 'https://tntrock.github.io/ntut-course-crawler',
+)
 
 const BASE = API_BASE
 
