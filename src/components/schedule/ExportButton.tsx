@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 
 import { canShareImage, downloadImage, shareImage } from '@/lib/saveImage'
 
@@ -101,7 +101,9 @@ function PreviewDialog({
 }) {
   // 進畫面時算一次就好,不會中途變
   const [canShare] = useState(canShareImage)
-  useEffect(() => {
+  // 用 layout effect:對話框一出現在畫面上,Esc 就要有用。一般的 effect 會晚一拍才掛上,
+  // 這段空檔裡按 Esc 會被吃掉(CI 上的測試就是這樣偶爾失敗的)
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
