@@ -229,6 +229,38 @@ describe('SyllabusPanel 各個區塊', () => {
     expect(screen.queryByRole('heading', { name: '彈性學習' })).toBeNull()
   })
 
+  it('延伸資源四個選項全列、採用的標出來;SDGs 畫成方塊，「無」不顯示', () => {
+    render(
+      <SyllabusPanel
+        state={{ kind: 'available', version: 'v' }}
+        syllabus={syllabus({
+          extended_resources: [
+            '混成學習 (Blended Learning)',
+            '課程結合實體授課與線上學習（同步視訊／非同步活動）。',
+            'Combines face-to-face instruction with online learning.',
+            '學校新加的選項',
+          ],
+          sdgs: [
+            'SDG9：產業創新與基礎設施（Industry, Innovation and Infrastructure）',
+            '無（None）',
+            'SDG 4',
+          ],
+        })}
+        syllabusUrl={null}
+      />,
+    )
+
+    expect(screen.getByText('(本課採用)').parentElement).toHaveTextContent('混成學習')
+    expect(screen.getAllByText('(未採用)')).toHaveLength(3)
+    expect(screen.getByText('學校新加的選項')).toBeInTheDocument()
+    expect(screen.queryByText(/Combines/)).toBeNull()
+
+    expect(screen.getByText('產業創新與基礎設施')).toBeInTheDocument()
+    expect(screen.getByText('9')).toBeInTheDocument()
+    expect(screen.getByText('SDG 4')).toBeInTheDocument()
+    expect(screen.queryByText('無（None）')).toBeNull()
+  })
+
   it('聯絡方式沒有信箱時只列文字', () => {
     render(
       <SyllabusPanel
