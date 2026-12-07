@@ -278,7 +278,10 @@ describe('aiAbilities', () => {
       { label: '運用 AI 學習的能力 / Ability to Learn with AI', score: 1 },
       { label: '負責任使用 AI 的能力 / Ability to Use AI Responsibly', score: 4 },
       { label: '運用 AI 解決問題的能力 / Ability to Solve Problems with AI', score: 1 },
-      { label: 'AI 無法取代的能力 / Human Capabilities That AI Cannot Replace', score: 3 },
+      {
+        label: 'AI 無法取代的能力 / Human Capabilities That AI Cannot Replace',
+        score: 3,
+      },
     ])
     expect(unknownSyllabusFields(s)).toEqual([])
   })
@@ -286,6 +289,8 @@ describe('aiAbilities', () => {
   it('格式認不得就退回原文顯示', () => {
     const s = { extra: { 'AI 能力圖像': '學校又改版了' } } as never
     expect(aiAbilities(s)).toEqual([])
-    expect(unknownSyllabusFields(s)).toEqual([{ key: 'AI 能力圖像', value: '學校又改版了' }])
+    expect(unknownSyllabusFields(s)).toEqual([
+      { key: 'AI 能力圖像', value: '學校又改版了' },
+    ])
   })
 })
