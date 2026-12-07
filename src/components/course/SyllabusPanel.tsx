@@ -1,6 +1,13 @@
 import type { Syllabus } from '@/types/api'
 import type { SyllabusState } from '@/lib/syllabus'
-import { AI_ABILITY_LEVELS, aiAbilities, unknownSyllabusFields } from '@/lib/syllabus'
+import {
+  AI_ABILITY_LEVELS,
+  TEACHING_METHODS,
+  aiAbilities,
+  sdgGoals,
+  teachingMethods,
+  unknownSyllabusFields,
+} from '@/lib/syllabus'
 import { formatTaipei } from '@/lib/datetime'
 
 /** 沒有內容時的說明。三種「沒有」的原因完全不同,不能都寫成「無資料」。 */
@@ -151,9 +158,9 @@ export function SyllabusPanel({
 
   const unknown = unknownSyllabusFields(syllabus)
   const flexibleCategory = list(syllabus.flexible_learning?.category)
-  const sdgs = list(syllabus.sdgs)
+  const sdg = sdgGoals(list(syllabus.sdgs))
   const aiUsage = list(syllabus.ai_usage)
-  const extendedResources = list(syllabus.extended_resources)
+  const methods = teachingMethods(list(syllabus.extended_resources))
   const contact = list(syllabus.contact)
   const abilities = aiAbilities(syllabus)
   const flex = syllabus.flexible_learning
@@ -242,21 +249,70 @@ export function SyllabusPanel({
         </Block>
       )}
 
-      {sdgs.length > 0 && (
+      {(methods.selected.size > 0 || methods.others.length > 0) && (
+        <Block title="延伸資源">
+          {methods.selected.size > 0 && (
+            // 四個選項全列，本課採用的亮起來 —— 沒採用什麼也是資訊
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {TEACHING_METHODS.map(({ title, desc }) => {
+                const on = methods.selected.has(title)
+                return (
+                  <li
+                    key={title}
+                    className={`rounded-lg border p-3 ${on ? 'border-primary/40 bg-primary/10' : 'opacity-50'}`}
+                  >
+                    <p className={`text-sm ${on ? 'font-semibold' : 'font-medium'}`}>
+                      {title}
+                      <span className="sr-only">{on ? '(本課採用)' : '(未採用)'}</span>
+                    </p>
+                    <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+                      {desc}
+                    </p>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {methods.others.length > 0 && (
+            <div className={methods.selected.size > 0 ? 'mt-3' : undefined}>
+              <Bullets items={methods.others} />
+            </div>
+          )}
+        </Block>
+      )}
+
+      {(sdg.goals.length > 0 || sdg.others.length > 0) && (
         <Block title="永續發展目標（SDGs）">
-          <Badges items={sdgs} />
+          {sdg.goals.length > 0 && (
+            <ul className="flex flex-wrap gap-3">
+              {sdg.goals.map(({ goal, name, en, color }) => (
+                <li key={goal} className="w-24">
+                  <div
+                    className="flex aspect-square flex-col gap-1 rounded-md p-2 text-white"
+                    style={{ backgroundColor: color }}
+                    title={en}
+                  >
+                    <span className="text-3xl leading-none font-bold">{goal}</span>
+                    <span className="text-[9px] leading-tight font-semibold uppercase">
+                      {en}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-center text-xs leading-snug">{name}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {sdg.others.length > 0 && (
+            <div className={sdg.goals.length > 0 ? 'mt-3' : undefined}>
+              <Badges items={sdg.others} />
+            </div>
+          )}
         </Block>
       )}
 
       {aiUsage.length > 0 && (
         <Block title="生成式 AI 使用">
           <Badges items={aiUsage} />
-        </Block>
-      )}
-
-      {extendedResources.length > 0 && (
-        <Block title="延伸資源">
-          <Bullets items={extendedResources} />
         </Block>
       )}
 
