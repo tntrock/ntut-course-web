@@ -377,6 +377,10 @@ export interface ScheduleResponse extends SemesterScoped {
 export interface FlexibleLearning {
   category: string[]
   content: string | null
+  /** 學校改版後(115-2 起)才有的欄位,舊大綱沒有 */
+  hours?: number | null
+  outcome?: string | null
+  assessment_ratio?: string | null
 }
 
 /**
@@ -422,7 +426,8 @@ export interface Syllabus extends SemesterScoped {
   contact: string[]
   extended_resources: string[]
   sdgs: string[]
-  ai_usage: string[]
+  /** 115-2 改版後學校拿掉這欄(改成「AI 能力圖像」),新大綱不會有 */
+  ai_usage?: string[]
   notes: string | null
 }
 

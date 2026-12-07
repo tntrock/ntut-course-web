@@ -1,6 +1,6 @@
 import type { Syllabus } from '@/types/api'
 import type { SyllabusState } from '@/lib/syllabus'
-import { unknownSyllabusFields } from '@/lib/syllabus'
+import { AI_ABILITY_LEVELS, aiAbilities, unknownSyllabusFields } from '@/lib/syllabus'
 import { formatTaipei } from '@/lib/datetime'
 
 /** 沒有內容時的說明。三種「沒有」的原因完全不同,不能都寫成「無資料」。 */
@@ -139,6 +139,15 @@ export function SyllabusPanel({
   }
 
   const unknown = unknownSyllabusFields(syllabus)
+  const abilities = aiAbilities(syllabus)
+  const flex = syllabus.flexible_learning
+  const flexDetails = (
+    [
+      ['時數', flex?.hours != null ? `${flex.hours} 小時` : null],
+      ['學習成果', flex?.outcome],
+      ['評量比例', flex?.assessment_ratio],
+    ] as [string, string | null | undefined][]
+  ).filter((d): d is [string, string] => !!d[1])
 
   return (
     <div>
@@ -166,20 +175,55 @@ export function SyllabusPanel({
         </Block>
       )}
 
-      {syllabus.flexible_learning &&
-        (syllabus.flexible_learning.category.length > 0 ||
-          syllabus.flexible_learning.content) && (
+      {flex &&
+        (flex.category.length > 0 || flex.content || flexDetails.length > 0) && (
           <Block title="彈性學習">
-            {syllabus.flexible_learning.category.length > 0 && (
-              <Badges items={syllabus.flexible_learning.category} />
-            )}
-            {syllabus.flexible_learning.content && (
+            {flex.category.length > 0 && <Badges items={flex.category} />}
+            {flex.content && (
               <div className="mt-2">
-                <Text value={syllabus.flexible_learning.content} />
+                <Text value={flex.content} />
               </div>
+            )}
+            {flexDetails.length > 0 && (
+              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                {flexDetails.map(([term, value]) => (
+                  <div key={term} className="contents">
+                    <dt className="text-muted-foreground">{term}</dt>
+                    <dd className="whitespace-pre-wrap">{value}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
           </Block>
         )}
+
+      {abilities.length > 0 && (
+        <Block title="AI 能力圖像">
+          <p className="text-muted-foreground mb-3 text-xs">
+            授課教師依實際教學情形自評，0–5 分
+          </p>
+          <ul className="space-y-3">
+            {abilities.map(({ label, score }) => (
+              <li key={label} className="text-sm">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span>{label}</span>
+                  <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                    {score} · {AI_ABILITY_LEVELS[score]}
+                  </span>
+                </div>
+                <div className="mt-1 flex gap-0.5" aria-hidden="true">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <span
+                      key={i}
+                      className={`h-1.5 flex-1 rounded-sm ${i <= score ? 'bg-primary' : 'bg-muted'}`}
+                    />
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
 
       {syllabus.sdgs.length > 0 && (
         <Block title="永續發展目標（SDGs）">
@@ -187,7 +231,7 @@ export function SyllabusPanel({
         </Block>
       )}
 
-      {syllabus.ai_usage.length > 0 && (
+      {syllabus.ai_usage && syllabus.ai_usage.length > 0 && (
         <Block title="生成式 AI 使用">
           <Badges items={syllabus.ai_usage} />
         </Block>

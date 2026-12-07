@@ -139,12 +139,15 @@ function isEmpty(value: unknown): boolean {
 export function unknownSyllabusFields(syllabus: Syllabus): UnknownField[] {
   const source = syllabus as unknown as Record<string, unknown>
   const fields: UnknownField[] = []
+  // 解析得出來就由專屬區塊顯示;解析不出來(學校又改格式)才退回原文
+  const aiParsed = aiAbilities(syllabus).length > 0
 
   for (const [key, value] of Object.entries(source)) {
     if (KNOWN_KEYS.has(key)) continue
     if (key === 'extra') {
       if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
         for (const [k, v] of Object.entries(value)) {
+          if (k === AI_ABILITY_KEY && aiParsed) continue
           if (!isEmpty(v)) fields.push({ key: k, value: v })
         }
       }
@@ -154,4 +157,38 @@ export function unknownSyllabusFields(syllabus: Syllabus): UnknownField[] {
   }
 
   return fields
+}
+
+/** crawler 把學校 115-2 新增的「AI 能力圖像」原文放在 `extra` 底下 */
+const AI_ABILITY_KEY = 'AI 能力圖像'
+
+/** 學校頁面上的評分說明,0~5 分各自的意思 */
+export const AI_ABILITY_LEVELS = [
+  '未涉及',
+  '略有涉及',
+  '部分涉及',
+  '明確融入',
+  '重要融入',
+  '核心培養',
+] as const
+
+export interface AiAbility {
+  label: string
+  score: number
+}
+
+/**
+ * 從原文裡挑出 `[A]指標名稱` 和它後面的 0~5 分。
+ *
+ * 原文是學校表格攤平的結果(說明、評分說明、再一列一個指標),
+ * 指標和分數之間隔著換行或 tab。抓不到任何一項就回空陣列,讓呼叫端退回原文。
+ */
+export function aiAbilities(syllabus: Syllabus): AiAbility[] {
+  const extra = (syllabus as unknown as { extra?: Record<string, unknown> }).extra
+  const raw = extra?.[AI_ABILITY_KEY]
+  if (typeof raw !== 'string') return []
+  return [...raw.matchAll(/\[[A-Z]\]\s*(.+?)\s+([0-5])(?=\s|$)/g)].map((m) => ({
+    label: m[1]!,
+    score: Number(m[2]!),
+  }))
 }
