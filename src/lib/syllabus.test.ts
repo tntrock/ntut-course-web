@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { SyllabusProgress } from '@/types/api'
 import {
   aiAbilities,
+  sdgGoals,
+  teachingMethods,
   confirmedSyllabusVersion,
   syllabusState,
   unknownSyllabusFields,
@@ -292,5 +294,44 @@ describe('aiAbilities', () => {
     expect(unknownSyllabusFields(s)).toEqual([
       { key: 'AI 能力圖像', value: '學校又改版了' },
     ])
+  })
+})
+
+describe('teachingMethods', () => {
+  it('認得的選項連同中英文說明一起收起來，認不得的原樣留下', () => {
+    const { selected, others } = teachingMethods([
+      '混成學習 (Blended Learning)',
+      '課程結合實體授課與線上學習（同步視訊／非同步活動）。',
+      'Combines face-to-face instruction with online learning (including synchronous video sessions or asynchronous activities).',
+      '數位科技融入 (Digital Technology Integration)',
+      '運用生成式AI、VR/AR、IoT、IRS等新興科技輔助教學與評量。',
+      'Utilizes emerging technologies such as Generative AI, VR/AR, IoT, and IRS (Interactive Response Systems) to facilitate teaching and assessment.',
+      '學校新加的選項',
+    ])
+    expect([...selected]).toEqual(['混成學習', '數位科技融入'])
+    expect(others).toEqual(['學校新加的選項'])
+  })
+
+  it('勾「無」就什麼都沒有', () => {
+    expect(teachingMethods(['無 (None)'])).toEqual({ selected: new Set(), others: [] })
+  })
+})
+
+describe('sdgGoals', () => {
+  it('拆出編號與中英文名稱，「無」略過，認不得的退回原文', () => {
+    const { goals, others } = sdgGoals([
+      'SDG9：產業創新與基礎設施（Industry, Innovation and Infrastructure）',
+      '無（None）',
+      'SDG 4',
+    ])
+    expect(goals).toEqual([
+      {
+        goal: 9,
+        name: '產業創新與基礎設施',
+        en: 'Industry, Innovation and Infrastructure',
+        color: '#FD6925',
+      },
+    ])
+    expect(others).toEqual(['SDG 4'])
   })
 })

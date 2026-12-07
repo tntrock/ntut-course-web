@@ -192,3 +192,92 @@ export function aiAbilities(syllabus: Syllabus): AiAbility[] {
     score: Number(m[2]!),
   }))
 }
+
+/** 學校「延伸資源」只有這四個選項(外加「無」),順序照學校頁面 */
+export const TEACHING_METHODS = [
+  {
+    title: '混成學習',
+    desc: '課程結合實體授課與線上學習（同步視訊／非同步活動）。',
+  },
+  {
+    title: '數位教材資源應用',
+    desc: '採用影音多媒體或具開放授權之資源（如OCW、開放教科書）作為主要或輔助教材。',
+  },
+  {
+    title: '參與式創新教學',
+    desc: '強調學生參與與產出，導入翻轉、PBL/專題、設計思考或遊戲化等策略。',
+  },
+  {
+    title: '數位科技融入',
+    desc: '運用生成式AI、VR/AR、IoT、IRS等新興科技輔助教學與評量。',
+  },
+] as const
+
+const isNone = (line: string) => /^無\s*[（(]?\s*(None)?\s*[）)]?$/.test(line.trim())
+
+/**
+ * crawler 把每個勾選的選項攤平成三行:「標題 (English)」、中文說明、英文說明。
+ * 認得的選項收進 `selected`,認不得的行原樣放進 `others`,不讓新選項消失。
+ */
+export function teachingMethods(lines: readonly string[]): {
+  selected: Set<string>
+  others: string[]
+} {
+  const selected = new Set<string>()
+  const others: string[] = []
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!.trim()
+    const method = TEACHING_METHODS.find(
+      (m) => line === m.title || line.startsWith(`${m.title} (`),
+    )
+    if (method) {
+      selected.add(method.title)
+      // 後面緊接著的中英文說明是固定文字,一起吃掉
+      if (lines[i + 1]?.trim() === method.desc) i += 2
+    } else if (!isNone(line)) {
+      others.push(line)
+    }
+  }
+  return { selected, others }
+}
+
+/** 聯合國 SDGs 官方色 */
+const SDG_COLORS = [
+  '#E5243B',
+  '#DDA63A',
+  '#4C9F38',
+  '#C5192D',
+  '#FF3A21',
+  '#26BDE2',
+  '#FCC30B',
+  '#A21942',
+  '#FD6925',
+  '#DD1367',
+  '#FD9D24',
+  '#BF8B2E',
+  '#3F7E44',
+  '#0A97D9',
+  '#56C02B',
+  '#00689D',
+  '#19486A',
+]
+
+export interface Sdg {
+  goal: number
+  name: string
+  en: string
+  color: string
+}
+
+/** 「SDG9：產業創新與基礎設施（Industry, Innovation and Infrastructure）」拆成編號、中英文名稱 */
+export function sdgGoals(items: readonly string[]): { goals: Sdg[]; others: string[] } {
+  const goals: Sdg[] = []
+  const others: string[] = []
+  for (const item of items) {
+    const m = /^SDG\s*(\d{1,2})\s*[：:]\s*(.+?)\s*[（(](.+)[）)]\s*$/.exec(item.trim())
+    const color = m && SDG_COLORS[Number(m[1]) - 1]
+    if (m && color) goals.push({ goal: Number(m[1]), name: m[2]!, en: m[3]!, color })
+    else if (!isNone(item)) others.push(item)
+  }
+  return { goals, others }
+}
