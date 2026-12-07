@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SyllabusProgress } from '@/types/api'
 import {
+  aiAbilities,
   confirmedSyllabusVersion,
   syllabusState,
   unknownSyllabusFields,
@@ -258,5 +259,38 @@ describe('confirmedSyllabusVersion', () => {
     // 這些課由元件在拿到課程物件之後再取,多一個來回換不發錯誤請求
     expect(confirmedSyllabusVersion(progress, '114-2', '353187')).toBeUndefined()
     expect(syllabusState(progress, '114-2', '353187', URL).kind).toBe('available')
+  })
+})
+
+/** 115-2 373444 的 crawler 原文,學校表格攤平後指標和分數隔著空行 */
+const AI_RAW =
+  '本課程各項 AI 能力之培養程度，由授課教師依實際教學情形評估，\n並以 0～5 分呈現。\n\n評分說明：\n\n' +
+  '0 未涉及，1 略有涉及，2 部分涉及，\n3 明確融入，4 重要融入，5 核心培養。\n\n指標\n符合程度評分\n\n' +
+  '[A]運用 AI 學習的能力 / Ability to Learn with AI\n\n1\n\n' +
+  '[B]負責任使用 AI 的能力 / Ability to Use AI Responsibly\n\n4\n\n' +
+  '[C]運用 AI 解決問題的能力 / Ability to Solve Problems with AI\n\n1\n\n' +
+  '[D]AI 無法取代的能力 / Human Capabilities That AI Cannot Replace\n\n3'
+
+describe('aiAbilities', () => {
+  it('從原文挑出四項指標和分數,並且不再當成未知欄位', () => {
+    const s = { extra: { 'AI 能力圖像': AI_RAW } } as never
+    expect(aiAbilities(s)).toEqual([
+      { label: '運用 AI 學習的能力 / Ability to Learn with AI', score: 1 },
+      { label: '負責任使用 AI 的能力 / Ability to Use AI Responsibly', score: 4 },
+      { label: '運用 AI 解決問題的能力 / Ability to Solve Problems with AI', score: 1 },
+      {
+        label: 'AI 無法取代的能力 / Human Capabilities That AI Cannot Replace',
+        score: 3,
+      },
+    ])
+    expect(unknownSyllabusFields(s)).toEqual([])
+  })
+
+  it('格式認不得就退回原文顯示', () => {
+    const s = { extra: { 'AI 能力圖像': '學校又改版了' } } as never
+    expect(aiAbilities(s)).toEqual([])
+    expect(unknownSyllabusFields(s)).toEqual([
+      { key: 'AI 能力圖像', value: '學校又改版了' },
+    ])
   })
 })
