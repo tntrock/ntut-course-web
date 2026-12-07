@@ -230,7 +230,15 @@ export function SyllabusPanel({
             {abilities.map(({ label, score }) => (
               <li key={label} className="text-sm">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span>{label}</span>
+                  {/* 「中文 / English」拆兩行，手機上才不會斷在英文中間 */}
+                  <span>
+                    {label.split(' / ')[0]}
+                    {label.includes(' / ') && (
+                      <span className="text-muted-foreground block text-xs">
+                        {label.split(' / ').slice(1).join(' / ')}
+                      </span>
+                    )}
+                  </span>
                   <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                     {score} · {AI_ABILITY_LEVELS[score]}
                   </span>
@@ -286,18 +294,19 @@ export function SyllabusPanel({
           {sdg.goals.length > 0 && (
             <ul className="flex flex-wrap gap-3">
               {sdg.goals.map(({ goal, name, en, color }) => (
-                <li key={goal} className="w-24">
+                <li key={goal} className="w-30">
                   <div
                     className="flex aspect-square flex-col gap-1 rounded-md p-2 text-white"
                     style={{ backgroundColor: color }}
                     title={en}
                   >
                     <span className="text-3xl leading-none font-bold">{goal}</span>
-                    <span className="text-[9px] leading-tight font-semibold uppercase">
+                    <span className="text-[10px] leading-tight font-semibold uppercase">
                       {en}
                     </span>
                   </div>
-                  <p className="mt-1 text-center text-xs leading-snug">{name}</p>
+                  {/* 方塊寬 = 最長中文名(SDG16 十個字)的寬度,名稱才不會剩一個字掉到第二行 */}
+                  <p className="mt-1 text-center text-xs whitespace-nowrap">{name}</p>
                 </li>
               ))}
             </ul>
