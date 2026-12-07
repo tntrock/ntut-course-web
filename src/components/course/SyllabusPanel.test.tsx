@@ -261,6 +261,29 @@ describe('SyllabusPanel 各個區塊', () => {
     expect(screen.queryByText('無（None）')).toBeNull()
   })
 
+  it('AI 能力圖像的中英文名稱拆兩行，沒有英文的照原樣', () => {
+    render(
+      <SyllabusPanel
+        state={{ kind: 'available', version: 'v' }}
+        syllabus={
+          {
+            ...syllabus(),
+            extra: {
+              'AI 能力圖像':
+                '[A]運用 AI 學習的能力 / Ability to Learn with AI\n\n1\n\n[B]只有中文的指標\n\n4',
+            },
+          } as Syllabus
+        }
+        syllabusUrl={null}
+      />,
+    )
+
+    expect(screen.getByText('Ability to Learn with AI')).toBeInTheDocument()
+    expect(screen.getByText('1 · 略有涉及')).toBeInTheDocument()
+    expect(screen.getByText('只有中文的指標')).toBeInTheDocument()
+    expect(screen.getByText('4 · 重要融入')).toBeInTheDocument()
+  })
+
   it('聯絡方式沒有信箱時只列文字', () => {
     render(
       <SyllabusPanel
