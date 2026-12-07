@@ -72,6 +72,17 @@ function Badges({ items }: { items: readonly string[] }) {
   )
 }
 
+/**
+ * 陣列欄位一律經過這裡再讀。
+ *
+ * 爬蟲曾經整個拿掉 `ai_usage`(內容搬進 `extra`),當時這裡直接讀 `.length`,
+ * 每一份有內容的大綱都丟 TypeError、整個分頁空白。缺欄位就當成空的,
+ * 不要讓一個欄位拖垮整份大綱。
+ */
+function list(value: readonly string[] | null | undefined): readonly string[] {
+  return Array.isArray(value) ? value : []
+}
+
 function Loading() {
   return (
     <p className="text-muted-foreground px-4 py-10 text-center text-sm">載入大綱中…</p>
@@ -139,6 +150,11 @@ export function SyllabusPanel({
   }
 
   const unknown = unknownSyllabusFields(syllabus)
+  const flexibleCategory = list(syllabus.flexible_learning?.category)
+  const sdgs = list(syllabus.sdgs)
+  const aiUsage = list(syllabus.ai_usage)
+  const extendedResources = list(syllabus.extended_resources)
+  const contact = list(syllabus.contact)
   const abilities = aiAbilities(syllabus)
   const flex = syllabus.flexible_learning
   const flexDetails = (
@@ -175,27 +191,28 @@ export function SyllabusPanel({
         </Block>
       )}
 
-      {flex &&
-        (flex.category.length > 0 || flex.content || flexDetails.length > 0) && (
-          <Block title="彈性學習">
-            {flex.category.length > 0 && <Badges items={flex.category} />}
-            {flex.content && (
-              <div className="mt-2">
-                <Text value={flex.content} />
-              </div>
-            )}
-            {flexDetails.length > 0 && (
-              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                {flexDetails.map(([term, value]) => (
-                  <div key={term} className="contents">
-                    <dt className="text-muted-foreground">{term}</dt>
-                    <dd className="whitespace-pre-wrap">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </Block>
-        )}
+      {(flexibleCategory.length > 0 ||
+        syllabus.flexible_learning?.content ||
+        flexDetails.length > 0) && (
+        <Block title="彈性學習">
+          {flexibleCategory.length > 0 && <Badges items={flexibleCategory} />}
+          {syllabus.flexible_learning?.content && (
+            <div className="mt-2">
+              <Text value={syllabus.flexible_learning.content} />
+            </div>
+          )}
+          {flexDetails.length > 0 && (
+            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              {flexDetails.map(([term, value]) => (
+                <div key={term} className="contents">
+                  <dt className="text-muted-foreground">{term}</dt>
+                  <dd className="whitespace-pre-wrap">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </Block>
+      )}
 
       {abilities.length > 0 && (
         <Block title="AI 能力圖像">
@@ -225,27 +242,27 @@ export function SyllabusPanel({
         </Block>
       )}
 
-      {syllabus.sdgs.length > 0 && (
+      {sdgs.length > 0 && (
         <Block title="永續發展目標（SDGs）">
-          <Badges items={syllabus.sdgs} />
+          <Badges items={sdgs} />
         </Block>
       )}
 
-      {syllabus.ai_usage && syllabus.ai_usage.length > 0 && (
+      {aiUsage.length > 0 && (
         <Block title="生成式 AI 使用">
-          <Badges items={syllabus.ai_usage} />
+          <Badges items={aiUsage} />
         </Block>
       )}
 
-      {syllabus.extended_resources.length > 0 && (
+      {extendedResources.length > 0 && (
         <Block title="延伸資源">
-          <Bullets items={syllabus.extended_resources} />
+          <Bullets items={extendedResources} />
         </Block>
       )}
 
-      {syllabus.contact.length > 0 && (
+      {contact.length > 0 && (
         <Block title="聯絡方式">
-          <Bullets items={syllabus.contact} />
+          <Bullets items={contact} />
           {syllabus.teacher_email && (
             <p className="mt-1 text-sm">
               <a

@@ -1,6 +1,7 @@
 import type { Plugin, ResolvedConfig } from 'vite'
 
 import { sitemapEntries, sitemapXml, type SemesterContent } from '../src/lib/sitemap.ts'
+import { trimTrailingSlashes } from '../src/lib/trimSlashes.ts'
 import type {
   CourseIndex,
   DepartmentsResponse,
@@ -83,7 +84,7 @@ export function sitemap(): Plugin {
     },
 
     async generateBundle() {
-      const base = (config.env.VITE_API_BASE ?? DEFAULT_API_BASE).replace(/\/+$/, '')
+      const base = trimTrailingSlashes(config.env.VITE_API_BASE ?? DEFAULT_API_BASE)
 
       try {
         const meta = await getJson<Meta>(base, 'meta.json')
